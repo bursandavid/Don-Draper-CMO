@@ -3,7 +3,7 @@
 A private Telegram bot that remakes a short video with your characters and your brand, and a
 [Claude Code skill](SKILL.md) that installs it with you.
 
-- Talk to him in plain words: "do this one <link>", "redo shot 2, the back looks mushy".
+- Talk to him in plain words: "do this one, here is the link", "redo shot 2, the back looks mushy".
 - Two approvals: stills first, then video. Words can never spend money; only buttons can.
 - He picks a video model per shot and tells you why and what it costs.
 - A hard cap on Claude tokens per video.
