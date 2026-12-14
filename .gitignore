@@ -1,0 +1,8 @@
+app/.env
+app/.venv/
+app/jobs/
+app/logs/
+__pycache__/
+app/chrome_profile/
+app/assets/heroes/*.png
+app/assets/*.blend

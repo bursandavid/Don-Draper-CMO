@@ -1,0 +1,15 @@
+pydantic>=2.9,<3
+python-dotenv>=1.0
+httpx>=0.27
+Pillow>=10.4
+yt-dlp>=2025.1.1
+scenedetect>=0.6.4
+opencv-python  # inset.py (scenedetect needs it too)
+faster-whisper>=1.0.3
+playwright>=1.47
+python-telegram-bot>=21.4
+pytest>=8.3
+# faster-whisper 1.2 passes an argument that newer PyAV releases removed
+av>=12,<17
+# Blender itself, as a Python module (Python 3.13); used when no Blender app is installed
+bpy>=5.1

@@ -1,0 +1,23 @@
+Don Draper CMO: Use-Only License 1.0
+Copyright (c) 2026 the publisher of this repository. All rights reserved.
+
+You may, free of charge:
+- download, install and run this software, for personal or commercial work;
+- keep copies you need for that;
+- set it up for yourself through the files meant for that: .env, the brand name set by
+  scripts/setup_brand.py, your logo, colours and character sheets under app/assets, the cast
+  descriptions (OUTFITS) and app/docs/DON_BRIEF.md.
+
+You may not, without the publisher's written permission:
+- change, adapt or build on the software in any other way;
+- publish, redistribute, sell or sublicense the software or any changed version of it.
+
+GitHub's own terms still let other users view and fork a public repository on GitHub; a fork is
+under this same license.
+
+The fonts in app/assets/brand_ui/fonts are not covered by this license: they keep their own
+license, found next to them. Third-party services and libraries have their own terms.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE PUBLISHER IS NOT LIABLE FOR
+ANY CLAIM, DAMAGES, CHARGES OR OTHER LIABILITY ARISING FROM IT OR ITS USE, INCLUDING MONEY SPENT
+ON GENERATION SERVICES AND ANY CONTENT YOU MAKE WITH IT.

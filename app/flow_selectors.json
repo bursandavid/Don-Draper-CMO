@@ -1,0 +1,14 @@
+{
+  "_help": "Google Flow has no public API and its page changes often. Each key lists candidate selectors, tried in order. If a run fails, check jobs/<job_id>/debug/ and fix the key named in the error. Run: python step2_flow_keyframes.py --inspect",
+  "signed_out": ["a:has-text('Sign in')", "button:has-text('Sign in')"],
+  "new_project_button": ["button:has-text('New project')", "[aria-label='New project']"],
+  "mode_image": ["button[role='tab']:has-text('Image')", "button:has-text('Images')"],
+  "settings_button": ["button[aria-label*='Settings' i]", "button:has-text('Nano Banana')"],
+  "model_menu": ["button:has-text('Nano Banana')", "[role='combobox']:has-text('Banana')"],
+  "aspect_menu": ["button:has-text('16:9')", "button[aria-label*='Aspect' i]"],
+  "aspect_9_16": ["[role='option']:has-text('9:16')", "[role='menuitem']:has-text('9:16')", "button:has-text('9:16')"],
+  "upload_input": ["input[type='file'][accept*='image']", "input[type='file']"],
+  "prompt_box": ["textarea#PINHOLE_TEXT_AREA_ELEMENT_ID", "textarea", "div[contenteditable='true']"],
+  "generate_button": ["button[aria-label*='Generate' i]", "button:has-text('Create')", "button:has(i:has-text('arrow_forward'))"],
+  "result_image": ["img[alt*='Generated' i]", "img[src*='getMediaUrlRedirect']", "img[src^='blob:']"]
+}
