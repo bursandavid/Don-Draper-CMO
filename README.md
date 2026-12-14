@@ -12,7 +12,7 @@ A private Telegram bot that remakes a short video with your characters and your 
 ## Install
 
 ```powershell
-git clone https://github.com/imzoom15-collab/don-draper-cmo "$HOME\.claude\skills\don-draper-cmo"
+git clone https://github.com/bursandavid/Don-Draper-CMO "$HOME\.claude\skills\don-draper-cmo"
 ```
 
 Then open Claude Code and say: **set up Don**.
