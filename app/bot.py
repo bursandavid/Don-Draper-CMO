@@ -14,7 +14,9 @@ import secrets
 import sys
 from pathlib import Path
 
+import hero_review
 import llm
+import poster
 import voice
 from advisor import Pick, remember
 from chat import Intent, interpret
@@ -26,6 +28,7 @@ from edits import (Offer, apply_picks, quote_still, redo_clip, redo_still, shot_
 from run import run_pipeline
 from schema import CARD_STYLES
 from step1_ingest import check_url
+from step5_upscale_qa import FINAL_NAME
 from util import JobBusy, job_lock
 
 LOCK_DIR = Path(__file__).resolve().parent / "logs"
@@ -191,7 +194,9 @@ class RemixBot:
         if waiting is None:
             await message.reply_text(voice.EXPIRED)
         elif choice not in ("ok", "def"):
-            await message.reply_text(voice.CANCELLED)
+            await message.reply_text(voice.NOT_POSTED if waiting["stage"] == "post" else voice.CANCELLED)
+        elif waiting["stage"] == "post":
+            await self.publish(message, waiting["final"])
         elif waiting["stage"] == "video":
             offer, mine = waiting["offer"], choice == "ok"
             total = offer.spent + sum(p.usd if mine else p.default_usd for p in offer.picks)
@@ -270,6 +275,14 @@ class RemixBot:
                 await message.reply_text(voice.CANCELLED)
         elif intent.action == "remember" and intent.notes:
             await asyncio.to_thread(remember, self.settings, intent.notes)
+        elif intent.action == "post":
+            final = self.settings.jobs_dir / job.get("job_id", "") / FINAL_NAME
+            if not self.settings.buffer_api_key:
+                await message.reply_text(voice.NOT_CONNECTED)
+            elif not job or not final.is_file():
+                await message.reply_text(voice.NOTHING_TO_POST)
+            else:
+                await self.offer_post(message, final)
         elif intent.action == "demo":
             await self.demo(update, None)
         elif intent.action == "card" and intent.card_style in CARD_STYLES:
@@ -288,11 +301,28 @@ class RemixBot:
 
     async def demo(self, update, context):
         if self.allowed(update):
-            await self.run_job(update, runner=run_demo,
-                               caption=voice.DEMO)
+            await self.run_job(update, runner=run_demo, caption=voice.DEMO, postable=False)
 
-    async def run_job(self, update, runner=None, caption=None, settings=None, **job):
+    async def offer_post(self, message, final: Path, text: str = voice.POST_IT, label: str = "Post"):
+        await self.offer(message, text, [(label, "ok"), ("Not now", "no")], stage="post", final=final)
+
+    async def publish(self, message, final: Path):
+        """Only ever reached from a tap on the button."""
+        results = await self.work(message, poster.publish, self.settings, final=final)
+        if results is None:
+            return
+        text = voice.posted(results)
+        states = {result["status"] for result in results.values()}
+        if "error" in states:
+            await self.offer_post(message, final, text, "Try again")
+        elif "sending" in states:
+            await self.offer_post(message, final, text, "Check again")
+        else:
+            await message.reply_text(text)
+
+    async def run_job(self, update, runner=None, caption=None, settings=None, postable=True, **job):
         message = update.effective_message
+        self.pending.clear()  # the file a Post button points at may be about to change
         final = await self.work(message, runner or run_pipeline, settings or self.settings, **job)
         if final is None:
             return
@@ -303,6 +333,9 @@ class RemixBot:
         except Exception as exc:
             logging.exception("sending the video failed")
             await message.reply_text(voice.failed(str(exc)[:1500]))
+            return
+        if postable and self.settings.buffer_api_key:
+            await self.offer_post(message, final)
 
     async def work(self, message, func, settings, **job):
         """Runs a pipeline call with a live status message. None means it failed and said so."""
@@ -352,6 +385,7 @@ def main() -> int:
     app.add_handler(CommandHandler("card", bot.card))
     app.add_handler(CommandHandler("demo", bot.demo))
     app.add_handler(CallbackQueryHandler(bot.answer, pattern="^(ok|def|no):"))
+    app.add_handler(CallbackQueryHandler(hero_review.handler(bot.allowed), pattern=hero_review.PATTERN))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & filters.UpdateType.MESSAGE, bot.talk))
     try:
         with job_lock(LOCK_DIR):

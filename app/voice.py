@@ -9,7 +9,8 @@ what is next. Never bluff, never promise views or results. Write original lines;
 
 HELP = ("You bring the link. I bring the video. Just talk to me, or use:\n"
         "/make <link> | notes   a price first\n/card <job id> <style>   a new ending\n/demo   free dry run\n"
-        "Money only moves when you tap a button.\nCard styles: " + ", ".join(CARD_STYLES))
+        "Say \"post it\" to put the last video on TikTok and Instagram.\n"
+        "Money only moves, and posts only go out, when you tap a button.\nCard styles: " + ", ".join(CARD_STYLES))
 BAD_LINK = "That's not a TikTok or Reel link. Send me one that is."
 NO_BRAIN = "My thinking cap is offline. Send me a link, or use /help."
 NO_JOB = "Nothing on the desk yet. Send me a link."
@@ -21,6 +22,24 @@ DEMO = "Dress rehearsal. Stand-in footage, nothing spent."
 DELIVERED = ("Your video. It passed my file check, not your eyes. Watch the hands before you post.\n"
              "Want one shot redone? Tell me which and what's wrong.")
 LOOK = "Look at these before we pay for motion. Tell me what's off, shot by shot."
+
+
+POST_IT = "Want me to post it on TikTok and Instagram?"
+NOT_POSTED = "Not posted. Say \"post it\" when you want it up."
+NOTHING_TO_POST = "No finished video to post yet."
+NOT_CONNECTED = "I'm not connected to Buffer yet. Put BUFFER_API_KEY in .env and restart me."
+NETWORKS = {"tiktok": "TikTok", "instagram": "Instagram"}
+
+
+def posted(results: dict) -> str:
+    says = {"sent": "posted. {link}", "sending": "Buffer is still sending it.",
+            "error": "not posted: {error}",
+            "unknown": "I lost Buffer's answer, so it may be out. Check the account; I won't send it twice."}
+    lines = []
+    for name, result in results.items():
+        line = says[result["status"]].format(link=result.get("link", ""), error=result.get("error", ""))
+        lines.append(f"{NETWORKS[name]}: {line}".rstrip())
+    return "\n".join(lines)
 
 
 def no_such_shot(shot: int, shots: int) -> str:

@@ -75,6 +75,10 @@ class Settings:
     don_advisor_model: str = "opus"  # Claude model (your plan, not Revana) that picks video models
     don_chat_model: str = "sonnet"  # Claude model that reads your messages
     don_claude_tokens_per_video: int = 80_000  # hard cap per video; 0 = no cap
+    # posting (docs/POSTING_DESIGN.md)
+    buffer_api_key: str = field(default="", repr=False)
+    post_caption_file: Path = ROOT / "post_caption.txt"
+    post_ai_label: bool = True  # both platforms ask for AI-made videos to say so
     telegram_bot_token: str = field(default="", repr=False)
     allowed_telegram_user_id: int | None = None
 

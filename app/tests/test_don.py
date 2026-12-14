@@ -241,3 +241,19 @@ def test_a_link_still_works_when_no_ai_answers(settings):
     intent = chat.interpret("try https://vm.tiktok.com/abc please", {}, settings, ask=broken)
     assert (intent.action, intent.url) == ("make", "https://vm.tiktok.com/abc")
     assert chat.interpret("hello", {}, settings, ask=broken).action == "chat"
+
+
+def test_don_understands_a_request_to_post(settings):
+    from chat import interpret
+
+    intent = interpret("put it up on both", {}, settings,
+                       ask=lambda *a: '{"action": "post", "reply": "Tap the button."}')
+    assert intent.action == "post"
+
+
+def test_don_cannot_claim_a_post_before_the_tap(settings):
+    from chat import interpret
+
+    intent = interpret("post it", {}, settings,
+                       ask=lambda *a: '{"action": "post", "reply": "Posting now, boss."}')
+    assert intent.action == "post" and intent.reply == ""

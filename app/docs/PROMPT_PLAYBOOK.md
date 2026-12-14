@@ -38,7 +38,9 @@ Sections 6 and 7 apply to videos we design ourselves. In an exact remake, U1 win
 
 ## 4. Character picture / keyframe
 
-- K1 `[official: Kling]` Same framing and body proportions as the performer (full body to full body).
+- K1 `[owner]` Same framing and pose as the performer (full body to full body), but the body is our
+  character's, from its sheet, never the performer's. Kling prefers matching proportions; the owner's
+  cast comes first.
 - K2 `[official: Kling]` Whole body and head visible; leave empty room for the movement.
 - K3 `[official: Kling]` Real or lightly stylized humanoids work best; unusual proportions are a risk.
 - K4 `[official: Kling 3.0]` Face binding holds the face only, not clothes, cap or props.

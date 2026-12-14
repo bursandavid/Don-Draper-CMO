@@ -25,6 +25,15 @@ settings files, and do not edit the code for the user.
 7. Start him at every sign-in: `powershell -ExecutionPolicy Bypass -File scripts\autostart.ps1`
    (`-Restart` after a code change, `-Remove` to undo). The PC must be on and awake.
 
+## Posting (optional)
+
+1. Connect one TikTok and one Instagram channel in Buffer (buffer.com).
+2. The user puts the key from Buffer's Settings > API into `BUFFER_API_KEY` in `app/.env` themselves.
+3. Write the text for the posts in `app/post_caption.txt`.
+4. Check the connection, posting nothing: `.venv\Scripts\python poster.py` (in `app/`).
+
+Both posts are labelled as AI-generated unless `POST_AI_LABEL=false`.
+
 ## Costs
 
 - Revana: stills and video, only after a tap on a price. `REVANA_MAX_COST_USD=0` keeps it locked.
@@ -38,4 +47,4 @@ settings files, and do not edit the code for the user.
 | What he optimises for | `app/docs/DON_BRIEF.md` |
 | Cast, logo, colours | `app/assets/heroes/`, `OUTFITS`, `app/assets/brand_ui/` |
 
-Money moves only on a button tap. Words can only ask for a price.
+Money moves, and posts go out, only on a button tap. Words can only ask.

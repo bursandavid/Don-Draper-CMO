@@ -6,6 +6,7 @@ A private Telegram bot that remakes a short video with your characters and your 
 - Talk to him in plain words: "do this one, here is the link", "redo shot 2, the back looks mushy".
 - Two approvals: stills first, then video. Words can never spend money; only buttons can.
 - He picks a video model per shot and tells you why and what it costs.
+- Posts the finished video to TikTok and Instagram through Buffer, only when you tap Post.
 - A hard cap on Claude tokens per video.
 - Starts himself when you sign in to Windows.
 
@@ -19,7 +20,8 @@ Then open Claude Code and say: **set up Don**.
 
 ## You need
 
-Windows, Python 3.13, FFmpeg, Claude Code, a Telegram account and a Revana account (paid per
+Windows, Python 3.13, FFmpeg, Claude Code, a Telegram account and a Revana account (a Buffer account
+too if you want him to post; Revana is paid per
 generation; typical stills are a few cents and a 5 second clip under a dollar, but check current
 prices).
 

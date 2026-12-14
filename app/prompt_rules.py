@@ -11,8 +11,8 @@ import re
 RIGID = "Any bar, handle or weight keeps one rigid shape and the hands never leave it."
 NEGATIVE = "No bending bar. No extra fingers. No subtitles. No watermark."
 
-KEYFRAME = """  Show the whole body and head unobstructed, with the same framing and body proportions as the frame and
-  empty room for the movement. Both hands grip the equipment, five fingers each, and any bar is one rigid piece."""
+KEYFRAME = """  Show the whole body and head unobstructed, with the same framing and pose as the frame (not the performer's body)
+  and empty room for the movement. Both hands grip the equipment, five fingers each, and any bar is one rigid piece."""
 
 MOVEMENT = """  The picture already sets subject, scene and style: write only what moves and what the camera does.
   One shot, one main action, one clear end state. Describe the movement in body terms (start, path, end, return).

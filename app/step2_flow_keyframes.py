@@ -77,6 +77,9 @@ def cast_rule(sheets: list[Path]) -> str:
     lines = [f"Image {n} is the {p.stem}: use this exact character for {roles[p.stem]} ({OUTFITS[p.stem]})."
              for n, p in enumerate(sheets, 2)]
     return (" ".join(lines) + " These outfits replace any clothing described above. "
+            "Image 1 is only a guide to the pose, camera angle, framing, equipment and background: never copy "
+            "the body of the person in image 1, even if it looks similar. The whole body, its build and every "
+            "muscle shape on the back, chest, arms and legs, comes from the character's sheet. "
             "Each character image is a reference sheet of one person seen from the front, side and back: "
             "draw that person once, never the three views. "
             "Never add a person who is not in image 1.")

@@ -1,4 +1,4 @@
-"""Plain words to one of Don's actions. Nothing here can spend: money moves only on a button tap."""
+"""Plain words to one of Don's actions. Nothing here can spend or publish: that takes a button tap."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,8 @@ import voice
 from config import Settings
 from step1_ingest import check_url
 
-ACTIONS = ("make", "redo_still", "redo_video", "set_model", "cancel", "demo", "card", "status", "remember",
+ACTIONS = ("make", "redo_still", "redo_video", "set_model", "cancel", "demo", "card", "post", "status",
+           "remember",
            "help", "chat")
 LINK = re.compile(r"https?://\S+")
 
@@ -67,9 +68,10 @@ action is one of: {", ".join(ACTIONS)}.
 - make: they give a TikTok or Reel link. notes: their creative wishes, else empty.
 - redo_still / redo_video: they want one shot's picture / clip done again. change: what to fix, as an instruction.
 - set_model: they ask for a certain model on a shot (shot 0 means every shot).
+- post: they want the finished video put on TikTok and Instagram.
 - remember: they tell you a preference or a verdict on a result. notes: that preference in one sentence.
 - chat: anything else; answer in reply.
-You cannot buy anything. If they say to buy or approve, use chat and tell them to tap the button.
+You cannot buy or publish anything. If they say to buy or approve, use chat and tell them to tap the button.
 reply: what you say to them, in your voice, at most 40 words. Never invent a price or a result. You cannot watch videos, so never say you will check or flag one. Nothing is
 redone or bought by itself, so never say something will be: every purchase waits for their tap."""
     try:
@@ -90,6 +92,8 @@ redone or bought by itself, so never say something will be: every purchase waits
         intent.shot = 0
     if intent.model not in advisor.CANDIDATES:
         intent.model = ""
+    if action == "post":
+        intent.reply = ""  # the button says it all; nothing is out until it is tapped
     if action == "make":
         link = _link(text)  # only a link the user really sent
         if not link:

@@ -258,3 +258,99 @@ def test_only_one_don_runs_at_a_time(launcher, tmp_path):
     with job_lock(tmp_path / "lock"):
         assert bot.main() == bot.ALREADY_RUNNING
     assert launcher == {}
+
+
+@pytest.fixture
+def posts(settings, monkeypatch):
+    """A connected bot; publishing is faked and recorded."""
+    settings.buffer_api_key, seen = "key", []
+    results = [{"tiktok": {"status": "sent", "link": "https://t/1"},
+                "instagram": {"status": "sent", "link": "https://i/1"}}]
+
+    def fake_publish(settings_, final, progress):
+        seen.append(final)
+        return results[min(len(seen), len(results)) - 1]
+
+    monkeypatch.setattr(bot.poster, "publish", fake_publish)
+    return SimpleNamespace(seen=seen, results=results)
+
+
+def delivered(settings, calls):
+    remix, message = priced(settings)
+    tap(remix, message, "ok")
+    tap(remix, message, "ok")
+    return remix, message
+
+
+def test_after_the_video_don_asks_and_publishes_nothing_until_the_tap(settings, calls, posts, tmp_path):
+    remix, message = delivered(settings, calls)
+    assert posts.seen == [] and "post it" in message.replies[-1] and message.markups[-1] is not None
+    tap(remix, message, "ok")
+    assert posts.seen == [tmp_path / "final_1080p.mp4"]
+    assert "https://t/1" in message.replies[-1] and "https://i/1" in message.replies[-1]
+    tap(remix, message, "ok")  # a second tap posts nothing
+    assert len(posts.seen) == 1
+
+
+def test_not_now_publishes_nothing(settings, calls, posts):
+    remix, message = delivered(settings, calls)
+    tap(remix, message, "no")
+    assert posts.seen == [] and "Not posted" in message.replies[-1]
+
+
+def test_a_stranger_cannot_tap_post(settings, calls, posts):
+    remix, message = delivered(settings, calls)
+    tap(remix, message, "ok", user_id=7)
+    assert posts.seen == []
+
+
+def test_without_a_buffer_key_don_does_not_ask(settings, calls):
+    remix, message = delivered(settings, calls)
+    assert not remix.pending
+
+
+def test_a_demo_is_never_offered_for_posting(settings, posts, tmp_path, monkeypatch):
+    settings.allowed_telegram_user_id = 42
+    (tmp_path / "final_1080p.mp4").write_bytes(b"demo")
+    monkeypatch.setattr(bot, "run_demo", lambda settings, progress, source_file=None, notes="":
+                        tmp_path / "final_1080p.mp4")
+    remix = bot.RemixBot(settings)
+    asyncio.run(remix.demo(update_for(Message("/demo")), None))
+    assert not remix.pending
+
+
+def test_a_failed_network_gets_a_retry_button(settings, calls, posts):
+    posts.results.insert(0, {"tiktok": {"status": "sent", "link": ""},
+                             "instagram": {"status": "error", "error": "needs a creator account"}})
+    remix, message = delivered(settings, calls)
+    tap(remix, message, "ok")
+    assert "needs a creator account" in message.replies[-1] and remix.pending
+    tap(remix, message, "ok")
+    assert len(posts.seen) == 2 and not remix.pending
+
+
+def test_saying_post_it_only_brings_the_button_back(settings, calls, posts, monkeypatch):
+    remix, message = delivered(settings, calls)
+    tap(remix, message, "no")
+    final = settings.jobs_dir / "job1" / "final_1080p.mp4"
+    final.parent.mkdir(parents=True)
+    final.write_bytes(b"mp4")
+    asked = say(settings, remix, "post it", bot.Intent("post"), monkeypatch)
+    assert posts.seen == [] and remix.pending
+    tap(remix, asked, "ok")
+    assert posts.seen == [final]
+
+
+def test_post_it_with_no_finished_video_offers_nothing(settings, posts, monkeypatch):
+    settings.allowed_telegram_user_id = 42
+    remix = bot.RemixBot(settings)
+    asked = say(settings, remix, "post it", bot.Intent("post"), monkeypatch)
+    assert not remix.pending and asked.replies
+
+
+def test_starting_another_run_drops_the_post_button(settings, calls, posts):
+    remix, message = delivered(settings, calls)
+    stale = next(iter(remix.pending))
+    message.text = "/card job1 card_c_kinetic_pop"
+    asyncio.run(remix.card(update_for(message), SimpleNamespace(args=["job1", "card_c_kinetic_pop"])))
+    assert stale not in remix.pending
